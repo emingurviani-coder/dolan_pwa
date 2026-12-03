@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import './App.css'
+import Kelas from './Kelas.jsx'
+import Laporan from './Laporan.jsx'
+import Pengaturan from './Pengaturan.jsx'
 
 type Menu =
   | 'Beranda'
@@ -23,7 +26,6 @@ function App() {
   const [showCreate, setShowCreate] = useState(false)
   const [sessionName, setSessionName] = useState('Speed Clash')
   const [notice, setNotice] = useState('')
-
   const pageTitle: Record<Menu, string> = {
     Beranda: 'Ubah bab jadi arena kelas',
     'Bank soal': 'Bank soal kelas',
@@ -101,8 +103,9 @@ function App() {
           </div>
         </header>
 
-        <div className="content-grid">
+        <div className={`content-grid ${['Pengaturan', 'Kelas & siswa', 'Laporan'].includes(active) ? 'settings-layout' : ''}`}>
           <section className="center-column">
+            {active === 'Pengaturan' ? <Pengaturan onNotice={setNotice} /> : active === 'Kelas & siswa' ? <Kelas onNotice={setNotice} /> : active === 'Laporan' ? <Laporan /> : <>
             <div className="hero-card">
               <div className="hero-copy">
                 <span className="eyebrow">
@@ -270,9 +273,10 @@ function App() {
                 </button>
               </article>
             </div>
+            </>}
           </section>
 
-          <aside className="right-column">
+          <aside className={`right-column ${['Pengaturan', 'Kelas & siswa', 'Laporan'].includes(active) ? 'settings-aside' : ''}`}>
             <div className="side-panel">
               <div className="panel-title">
                 <h3>Notifikasi</h3>
