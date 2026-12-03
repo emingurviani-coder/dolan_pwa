@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import './App.css'
 import BankSoal from './BankSoal'
-import Kelas from './Kelas'
-import Laporan from './Laporan'
-import Pengaturan from './Pengaturan'
+import Game from './Game'
+import Kelas from './Kelas.jsx'
+import Laporan from './Laporan.jsx'
+import Pengaturan from './Pengaturan.jsx'
 
 type Menu =
   | 'Beranda'
@@ -45,6 +46,8 @@ function App() {
     setNotice(`Sesi "${sessionName}" berhasil disiapkan!`)
     setShowCreate(false)
   }
+
+  if (active === 'Sesi game') return <Game />
 
   return (
     <div className="app-shell">
