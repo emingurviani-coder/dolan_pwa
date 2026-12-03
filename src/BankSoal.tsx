@@ -188,10 +188,25 @@ function BankSoal() {
         </tbody></table></div>
       </section>}
 
-      {modal && <div className="bank-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null) }}>
-        <section className="bank-modal" role="dialog" aria-modal="true" aria-labelledby="bank-modal-title">
-          <header className="bank-modal-header"><div><span className="bank-eyebrow">BANK SOAL · KOLEKSI</span><h2 id="bank-modal-title">{modal === 'quiz' ? 'Buat kuis baru' : editingIndex === null ? 'Tambah soal' : 'Edit soal'}</h2><p>{modal === 'quiz' ? 'Buat tempat untuk mengumpulkan soal berdasarkan bab.' : 'Lengkapi informasi soal, lalu simpan ke bank soalmu.'}</p></div><button className="bank-modal-close" onClick={() => setModal(null)} aria-label="Tutup">×</button></header>
-          {modal === 'quiz' ? <form onSubmit={saveQuiz} className="bank-form"><div className="bank-form-section"><h3>Identitas kuis</h3><div className="bank-form-grid"><label className="bank-field">Nama bab<input required value={quizTitle} onChange={(event) => setQuizTitle(event.target.value)} placeholder="Contoh: Bab 3 · Barisan dan deret" /></label><label className="bank-field">Mata pelajaran<select value={quizSubject} onChange={(event) => setQuizSubject(event.target.value)}><option>Matematika</option><option>Biologi</option><option>Sejarah</option><option>Fisika</option><option>Bahasa Indonesia</option></select></label></div></div><footer className="bank-modal-actions"><button type="button" className="bank-button" onClick={() => { setModal(null); setEditingQuizId(null) }}>Batal</button><button className="bank-button bank-primary">{editingQuizId ? 'Simpan perubahan' : 'Buat kuis'}</button></footer></form> : <form onSubmit={saveQuestion} className="bank-form">
+      {modal && <div className={modal === 'question' ? 'bank-modal-backdrop question-page-backdrop' : 'bank-modal-backdrop'} onMouseDown={(event) => { if (modal === 'quiz' && event.target === event.currentTarget) setModal(null) }}>
+        <section className={modal === 'question' ? 'bank-modal question-page' : 'bank-modal'} role="dialog" aria-modal="true" aria-labelledby="bank-modal-title">
+          <header className={modal === 'question' ? 'bank-modal-header question-page-header' : 'bank-modal-header'}>
+            {modal === 'question' ? (
+              <div className="question-page-head">
+                <button type="button" className="question-back" onClick={() => setModal(null)}>← Kembali ke bank soal</button>
+                <div className="question-page-title">
+                  <h2 id="bank-modal-title">{editingIndex === null ? 'Tambah soal' : 'Edit soal'}</h2>
+                  <span>Generator AI · semester depan</span>
+                </div>
+              </div>
+            ) : (
+              <div className="quiz-modal-heading">
+                <div><span className="bank-eyebrow">BANK SOAL · KOLEKSI</span><h2 id="bank-modal-title">Buat atau edit kuis</h2><p>Kelola tempat untuk mengumpulkan soal berdasarkan bab.</p></div>
+                <button className="bank-modal-close" onClick={() => setModal(null)} aria-label="Tutup">×</button>
+              </div>
+            )}
+          </header>
+          {modal === 'quiz' ? <form onSubmit={saveQuiz} className="bank-form"><div className="bank-form-section"><h3>Identitas kuis</h3><div className="bank-form-grid"><label className="bank-field">Nama bab<input required value={quizTitle} onChange={(event) => setQuizTitle(event.target.value)} placeholder="Contoh: Bab 3 · Barisan dan deret" /></label><label className="bank-field">Mata pelajaran<select value={quizSubject} onChange={(event) => setQuizSubject(event.target.value)}><option>Matematika</option><option>Biologi</option><option>Sejarah</option><option>Fisika</option><option>Bahasa Indonesia</option></select></label></div></div><footer className="bank-modal-actions"><button type="button" className="bank-button" onClick={() => { setModal(null); setEditingQuizId(null) }}>Batal</button><button className="bank-button bank-primary">{editingQuizId ? 'Simpan perubahan' : 'Buat kuis'}</button></footer></form> : <form onSubmit={saveQuestion} className="bank-form question-form">
             <div className="bank-form-section"><h3>Identitas soal</h3><div className="bank-form-grid">
               <label className="bank-field">Mapel<select value={activeQuiz?.subject ?? 'Matematika'} disabled={editingIndex !== null} onChange={(event) => { const selected = quizzes.find((quiz) => quiz.subject === event.target.value); if (selected) setActiveId(selected.id) }}><option>Matematika</option><option>Biologi</option><option>Sejarah</option><option>Fisika</option><option>Bahasa Indonesia</option></select></label>
               <label className="bank-field">Bab<input value={activeQuiz?.title ?? ''} readOnly /></label>

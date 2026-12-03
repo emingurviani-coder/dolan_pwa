@@ -489,3 +489,93 @@
   .bank-form-grid { grid-template-columns: 1fr; }
   .bank-field.full-field { grid-column: auto; }
 }
+
+/* Full-page question editor, matching the reference screen */
+.question-page-backdrop {
+  display: block;
+  overflow: auto;
+  padding: 36px 16px;
+  background: #f1f3f9;
+  backdrop-filter: none;
+}
+.question-page {
+  display: block;
+  width: min(1025px, 100%);
+  min-height: calc(100vh - 72px);
+  max-height: none;
+  margin: 0 auto;
+  overflow: visible;
+  border-radius: 0;
+  background: #f5f6fb;
+  box-shadow: 0 3px 12px #1e2d4918;
+}
+.question-page-header {
+  width: min(735px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 22px 0 8px;
+  border: 0;
+  background: transparent;
+}
+.question-page-head { width: 100%; }
+.question-back {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #405fe0;
+  font-size: 11px;
+  font-weight: 600;
+}
+.question-page-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.question-page-title h2 {
+  margin: 0;
+  color: #1e2d49;
+  font-size: 21px;
+}
+.question-page-title span {
+  padding: 8px 11px;
+  border: 1px solid #e5e9f2;
+  border-radius: 8px;
+  background: #fff;
+  color: #687895;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.quiz-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.question-form { overflow: visible; }
+.question-form .bank-form-section {
+  width: min(735px, calc(100% - 48px));
+  margin: 10px auto 0;
+  padding: 15px 16px;
+}
+.question-form .bank-modal-actions {
+  position: static;
+  width: min(735px, calc(100% - 48px));
+  margin: 12px auto 22px;
+  padding: 0;
+  background: transparent;
+}
+.question-page .bank-field input:not([type='radio']),
+.question-page .bank-field select {
+  min-height: 34px;
+}
+@media (max-width: 600px) {
+  .question-page-backdrop { padding: 12px 0; }
+  .question-page { min-height: calc(100vh - 24px); }
+  .question-page-header { width: calc(100% - 28px); padding-top: 16px; }
+  .question-page-title { align-items: flex-start; flex-direction: column; }
+  .question-form .bank-form-section,
+  .question-form .bank-modal-actions { width: calc(100% - 28px); }
+}
