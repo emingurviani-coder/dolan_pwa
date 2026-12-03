@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import BankSoal from './BankSoal'
 
 type Menu =
   | 'Beranda'
@@ -101,7 +102,8 @@ function App() {
           </div>
         </header>
 
-        <div className="content-grid">
+        <div className={`content-grid ${active === 'Bank soal' ? 'bank-soal-grid' : ''}`}>
+          {active === 'Bank soal' ? <BankSoal /> : <>
           <section className="center-column">
             <div className="hero-card">
               <div className="hero-copy">
@@ -381,6 +383,7 @@ function App() {
               </div>
             </div>
           </aside>
+          </>}
         </div>
       </main>
 
