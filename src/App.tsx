@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import './App.css'
-import Kelas from './Kelas.jsx'
-import Laporan from './Laporan.jsx'
-import Pengaturan from './Pengaturan.jsx'
+import Kelas from './Kelas'
+import Laporan from './Laporan'
+import Pengaturan from './Pengaturan'
 
 type Menu =
   | 'Beranda'

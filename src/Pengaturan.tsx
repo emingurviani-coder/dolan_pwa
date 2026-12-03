@@ -1,6 +1,13 @@
-import { useState } from 'react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 
-export default function Pengaturan({ onNotice = () => {} }) {
+type Profile = { name: string; email: string; subject: string; school: string }
+type Settings = { showClassCode: boolean; soundEffects: boolean; autoSave: boolean; emailSummary: boolean; sessionReminder: boolean }
+type SettingsKey = keyof Settings
+type PasswordFields = { current: string; next: string; confirm: string }
+type SavedPassword = { salt: string; hash: string }
+type PengaturanProps = { onNotice?: (message: string) => void }
+
+export default function Pengaturan({ onNotice = () => {} }: PengaturanProps) {
   const [profile, setProfile] = useState(() => {
     const defaults = {
       name: 'Vika Triana',
@@ -10,33 +17,33 @@ export default function Pengaturan({ onNotice = () => {} }) {
     }
 
     try {
-      return { ...defaults, ...JSON.parse(localStorage.getItem('asalink-profile') || '{}') }
+      return { ...defaults, ...JSON.parse(localStorage.getItem('asalink-profile') || '{}') as Partial<Profile> }
     } catch {
       return defaults
     }
   })
   const [saveMessage, setSaveMessage] = useState('')
   const [showPasswordForm, setShowPasswordForm] = useState(false)
-  const [passwordFields, setPasswordFields] = useState({ current: '', next: '', confirm: '' })
+  const [passwordFields, setPasswordFields] = useState<PasswordFields>({ current: '', next: '', confirm: '' })
   const [passwordMessage, setPasswordMessage] = useState('')
-  const [settings, setSettings] = useState({ showClassCode: true, soundEffects: true, autoSave: true, emailSummary: false, sessionReminder: true })
-  const toggle = (key) => setSettings((current) => ({ ...current, [key]: !current[key] }))
-  const toggleRow = (key, title, detail) => <div className="setting-toggle-row"><div><strong>{title}</strong><small>{detail}</small></div><button className={`toggle ${settings[key] ? 'on' : ''}`} aria-label={title} aria-pressed={settings[key]} onClick={() => toggle(key)}><span /></button></div>
-  const updateProfile = (event) => {
+  const [settings, setSettings] = useState<Settings>({ showClassCode: true, soundEffects: true, autoSave: true, emailSummary: false, sessionReminder: true })
+  const toggle = (key: SettingsKey) => setSettings((current) => ({ ...current, [key]: !current[key] }))
+  const toggleRow = (key: SettingsKey, title: string, detail: string) => <div className="setting-toggle-row"><div><strong>{title}</strong><small>{detail}</small></div><button className={`toggle ${settings[key] ? 'on' : ''}`} aria-label={title} aria-pressed={settings[key]} onClick={() => toggle(key)}><span /></button></div>
+  const updateProfile = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setProfile((current) => ({ ...current, [event.target.name]: event.target.value }))
     setSaveMessage('')
   }
-  const saveProfile = (event) => {
+  const saveProfile = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     localStorage.setItem('asalink-profile', JSON.stringify(profile))
     setSaveMessage('Perubahan profil berhasil disimpan.')
     onNotice('Profil berhasil disimpan.')
   }
-  const updatePasswordField = (event) => {
+  const updatePasswordField = (event: ChangeEvent<HTMLInputElement>) => {
     setPasswordFields((current) => ({ ...current, [event.target.name]: event.target.value }))
     setPasswordMessage('')
   }
-  const savePassword = async (event) => {
+  const savePassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (passwordFields.next.length < 8) {
       setPasswordMessage('Kata sandi baru harus terdiri dari minimal 8 karakter.')
@@ -47,7 +54,7 @@ export default function Pengaturan({ onNotice = () => {} }) {
       return
     }
 
-    const savedPassword = JSON.parse(localStorage.getItem('asalink-password') || 'null')
+    const savedPassword = JSON.parse(localStorage.getItem('asalink-password') || 'null') as SavedPassword | null
     if (savedPassword) {
       const currentHash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${savedPassword.salt}:${passwordFields.current}`))
       const currentHashText = Array.from(new Uint8Array(currentHash), (byte) => byte.toString(16).padStart(2, '0')).join('')

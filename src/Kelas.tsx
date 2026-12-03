@@ -1,30 +1,42 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 
-const students = [
+type Student = {
+  name: string
+  date: string
+  status: 'Selesai' | 'Mengerjakan' | 'Belum mulai'
+  score: string
+  className: string
+  id?: string
+}
+
+type ClassItem = { name: string; subject: string }
+type KelasProps = { onNotice?: (message: string) => void }
+
+const students: [string, string, Student['status'], string][] = [
   ['Nadia Kusuma', '2026/04/05', 'Selesai', 'A'],
   ['Bagas Pratama', '2026/04/05', 'Mengerjakan', 'B'],
   ['Intan Permata', '2026/04/05', 'Selesai', 'A'],
   ['Rizky Maulana', '2026/04/04', 'Belum mulai', '—'],
   ['Fajar Ramadhan', '2026/04/04', 'Selesai', 'B'],
 ]
-const defaultClasses = [
+const defaultClasses: ClassItem[] = [
   { name: 'XI IPA 2', subject: 'Matematika' },
   { name: 'X IPA 1', subject: 'Matematika' },
   { name: 'XII IPA 1', subject: 'Matematika' },
 ]
 
-export default function Kelas({ onNotice = () => {} }) {
+export default function Kelas({ onNotice = () => {} }: KelasProps) {
   const [selectedClass, setSelectedClass] = useState('XI IPA 2')
   const [classList, setClassList] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('asalink-classes') || 'null') || defaultClasses
+      return (JSON.parse(localStorage.getItem('asalink-classes') || 'null') as ClassItem[] | null) || defaultClasses
     } catch {
       return defaultClasses
     }
   })
-  const [studentList, setStudentList] = useState(() => {
+  const [studentList, setStudentList] = useState<Student[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem('asalink-students') || 'null') || students.map(([name, date, status, score]) => ({ name, date, status, score, className: 'XI IPA 2' }))
+      return (JSON.parse(localStorage.getItem('asalink-students') || 'null') as Student[] | null) || students.map(([name, date, status, score]) => ({ name, date, status, score, className: 'XI IPA 2' }))
     } catch {
       return students.map(([name, date, status, score]) => ({ name, date, status, score, className: 'XI IPA 2' }))
     }
@@ -38,11 +50,11 @@ export default function Kelas({ onNotice = () => {} }) {
   const [newClassName, setNewClassName] = useState('')
   const [newClassSubject, setNewClassSubject] = useState('Matematika')
   const [classFormMessage, setClassFormMessage] = useState('')
-  const classCounts = { 'XI IPA 2': 32, 'X IPA 1': 28, 'XII IPA 1': 30 }
-  const countStudents = (name) => (classCounts[name] || 0) + studentList.filter((student) => student.className === name && !students.some(([seedName]) => seedName === student.name)).length
+  const classCounts: Record<string, number> = { 'XI IPA 2': 32, 'X IPA 1': 28, 'XII IPA 1': 30 }
+  const countStudents = (name: string) => (classCounts[name] || 0) + studentList.filter((student) => student.className === name && !students.some(([seedName]) => seedName === student.name)).length
   const visibleStudents = studentList.filter((student) => student.className === selectedClass && student.name.toLowerCase().includes(search.toLowerCase()))
 
-  const addClass = (event) => {
+  const addClass = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const name = newClassName.trim()
     if (classList.some((item) => item.name.toLowerCase() === name.toLowerCase())) {
@@ -59,7 +71,7 @@ export default function Kelas({ onNotice = () => {} }) {
     onNotice(`Kelas ${name} berhasil ditambahkan.`)
   }
 
-  const addStudent = (event) => {
+  const addStudent = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const name = studentName.trim()
     const id = studentId.trim()
@@ -67,7 +79,7 @@ export default function Kelas({ onNotice = () => {} }) {
       setFormMessage('Nama siswa tersebut sudah terdaftar di kelas ini.')
       return
     }
-    const nextStudents = [...studentList, { name, id, className: selectedClass, date: new Date().toLocaleDateString('sv-SE'), status: 'Belum mulai', score: '—' }]
+    const nextStudents: Student[] = [...studentList, { name, id, className: selectedClass, date: new Date().toLocaleDateString('sv-SE'), status: 'Belum mulai', score: '—' }]
     setStudentList(nextStudents)
     localStorage.setItem('asalink-students', JSON.stringify(nextStudents))
     setStudentName('')
@@ -98,7 +110,7 @@ export default function Kelas({ onNotice = () => {} }) {
           {showStudentForm && <form className="add-student-form" onSubmit={addStudent}><label>Nama siswa<input value={studentName} onChange={(event) => setStudentName(event.target.value)} placeholder="Masukkan nama lengkap" required /></label><label>NIS (opsional)<input value={studentId} onChange={(event) => setStudentId(event.target.value)} placeholder="Nomor induk siswa" /></label><button className="primary-button" type="submit">Simpan siswa</button></form>}
           {formMessage && <p className="student-form-message" role="status">{formMessage}</p>}
           <div className="student-toolbar"><span>{countStudents(selectedClass)} siswa terdaftar</span><input aria-label="Cari nama siswa" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama siswa..." /></div>
-          <div className="table-scroll"><table className="student-table"><thead><tr><th>Nama siswa</th><th>Terakhir aktif</th><th>Status sesi</th><th>Nilai</th><th>Aksi</th></tr></thead><tbody>{visibleStudents.map(({ name, date, status, score, id }) => <tr key={`${selectedClass}-${id || name}`}><td>{name}</td><td>{date}</td><td><span className={`student-status ${status === 'Selesai' ? 'done' : status === 'Mengerjakan' ? 'working' : 'pending'}`}>{status}</span></td><td>{score}</td><td><button className="row-action" onClick={() => onNotice(`Detail ${name} dibuka.`)}>Detail</button></td></tr>)}{visibleStudents.length === 0 && <tr><td colSpan="5" className="empty-students">Tidak ada siswa yang cocok.</td></tr>}</tbody></table></div>
+          <div className="table-scroll"><table className="student-table"><thead><tr><th>Nama siswa</th><th>Terakhir aktif</th><th>Status sesi</th><th>Nilai</th><th>Aksi</th></tr></thead><tbody>{visibleStudents.map(({ name, date, status, score, id }) => <tr key={`${selectedClass}-${id || name}`}><td>{name}</td><td>{date}</td><td><span className={`student-status ${status === 'Selesai' ? 'done' : status === 'Mengerjakan' ? 'working' : 'pending'}`}>{status}</span></td><td>{score}</td><td><button className="row-action" onClick={() => onNotice(`Detail ${name} dibuka.`)}>Detail</button></td></tr>)}{visibleStudents.length === 0 && <tr><td colSpan={5} className="empty-students">Tidak ada siswa yang cocok.</td></tr>}</tbody></table></div>
         </section>
       </div>
     </div>
