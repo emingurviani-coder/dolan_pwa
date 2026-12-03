@@ -2,9 +2,9 @@ import { useState } from 'react'
 import './App.css'
 import BankSoal from './BankSoal'
 import Game from './Game'
-import Kelas from './Kelas.jsx'
-import Laporan from './Laporan.jsx'
-import Pengaturan from './Pengaturan.jsx'
+import Kelas from './Kelas.tsx'
+import Laporan from './Laporan.tsx'
+import Pengaturan from './Pengaturan.tsx'
 
 type Menu =
   | 'Beranda'
